@@ -1,0 +1,4 @@
+hydra_root: ${oc.env:PROJECT_NAME_HYDRA_PATH, /tmp/project_name_hydra}
+hydra_dir: ${user_settings.hydra_root}/${now:%Y-%m-%d}/${now:%H-%M-%S}
+result_dir: ${user_settings.hydra_dir}
+
