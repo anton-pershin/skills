@@ -51,9 +51,9 @@
 
 [Fill the table below summarizing the registered full-validation profiles. The `default` profile must always be defined. Each solution subproject must have at least one profile required for project acceptance.]
 
-| Profile | Solution subproject | Models, datasets, and other settings | Full-validation ACs | Threshold overrides | Required for project acceptance |
-|---------|---------------------|--------------------------------------|---------------------|---------------------|---------------------------------|
-| default | | | | | |
+| Profile | Solution subproject | Full-validation ACs | Threshold overrides | Required for project acceptance |
+|---------|---------------------|---------------------|---------------------|---------------------------------|
+| default | | | | |
 
 [Registered profiles are stored as config files `config/profiles/<name>.yaml` in the validation service implementation. The validation spec is the source of truth for full validation: the full-validation settings in these files must mirror this section, and every change to them or to the required profile set is a revision of the validation spec.
 
