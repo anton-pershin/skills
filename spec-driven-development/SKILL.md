@@ -159,6 +159,11 @@ Below is a list of principles any SDD-compliant project **must** follow.
 - Write self-explanatory clean code
 - Refactor redundant code
 
+### Configuration and external LLM access
+
+- **MUST keep runtime-configurable literals out of source code.** Store all prompts and other runtime-configurable literals, including model names, thresholds, and paths, in configuration files. Source code must reference configuration values rather than duplicate them.
+- **MUST configure external LLM access through configuration files.** Include API key and base URL settings whose defaults come from `LLM_API_KEY` and `LLM_BASE_URL`, respectively; assume both environment variables are available. Configuration files may override these defaults. Keep model and generation parameters in configuration files, and never commit credential values.
+
 ### Continuous refactoring
 
 - Improve code iteratively
