@@ -28,7 +28,7 @@
 
 ### 3. Acceptance criteria
 
-[List all the acceptance criteria, which should be used to decide whether a solution satisfies the functional and non-functional requirements, together with their definitions. Each acceptance criterion should be expressed as a condition on one or more validation metrics. Thresholds participating in these conditions must be named parameters (e.g., `AC1.threshold`) with their default values specified here; full validation takes these values from the registered profile of the corresponding solution subproject. If an acceptance criterion resolves to True, we say that the solution implementation is accepted with respect to this criterion. Note that the requirements of every solution subproject using this validation service must eventually be covered by the acceptance criteria. Tag the acceptance criterion as AC1, AC2 etc. Given that the requirements may be shared between several solution subprojects, here we need to list all of them.]
+[List all the acceptance criteria, which should be used to decide whether a solution satisfies the functional and non-functional requirements, together with their definitions. Each acceptance criterion should be expressed as a condition on one or more validation metrics. Thresholds participating in these conditions must be named parameters (e.g., `AC1.threshold`) with their default values specified here; full validation takes these values from the applicable registered profile of the corresponding solution subproject. If an acceptance criterion resolves to True, we say that the solution implementation is accepted with respect to this criterion. Note that the requirements of every solution subproject using this validation service must eventually be covered by the acceptance criteria. Tag the acceptance criterion as AC1, AC2 etc. Given that the requirements may be shared between several solution subprojects, here we need to list all of them.]
 
 [Fill the table below mapping each functional and non-functional requirement to a subset of the acceptance criteria defined above.]
 
@@ -40,33 +40,36 @@
 
 ### 4. Validation profiles
 
-[A validation profile is a named, registered full-validation configuration binding this validation service to one solution subproject. Profiles make it possible for one validation service to serve several solution subprojects whose requirements are the same in kind but may differ in strictness or scope. Each profile must specify:
+[A validation profile is a named, registered full-validation configuration binding this validation service to one solution subproject and one combination of models, datasets, execution population, and other settings. A solution subproject may register several profiles for different combinations. Each full-validation run evaluates exactly one profile. Each profile must specify:
 
 1. the solution subproject it belongs to;
-2. the complete subset of acceptance criteria for full validation — only these criteria are computed and reported for the solution subproject; disabling an acceptance criterion is an explicit decision which must correspond to the absence of the corresponding requirement in the consumer's constitution spec;
-3. threshold overrides for full validation — any threshold parameter not overridden keeps its default value from Section 3;
-4. the datasets, execution population, and other settings needed to evaluate the solution's complete acceptance contract.
+2. the models, datasets, execution population, and other settings used by this profile;
+3. the complete subset of acceptance criteria applicable under these settings — only these criteria are computed and reported for the run; a criterion may be omitted when inapplicable under these settings, but every constitution requirement must be covered by at least one profile required for project acceptance;
+4. threshold overrides for full validation — any threshold parameter not overridden keeps its default value from Section 3;
+5. whether the profile is required for project acceptance or provides diagnostic evidence only.
 ]
 
-[Fill the table below summarizing the registered full-validation profiles. The `default` profile must always be defined.]
+[Fill the table below summarizing the registered full-validation profiles. The `default` profile must always be defined. Each solution subproject must have at least one profile required for project acceptance.]
 
-| Profile | Solution subproject | Full-validation ACs | Threshold overrides |
-|---------|---------------------|---------------------|---------------------|
-| default | | | |
+| Profile | Solution subproject | Full-validation ACs | Threshold overrides | Required for project acceptance |
+|---------|---------------------|---------------------|---------------------|---------------------------------|
+| default | | | | |
 
-[Registered profiles are stored as config files `config/profiles/<name>.yaml` in the validation service implementation. The validation spec is the source of truth for full validation: the full-validation settings in these files must mirror this section, and every change to them is a revision of the validation spec.
+[Registered profiles are stored as config files `config/profiles/<name>.yaml` in the validation service implementation. The validation spec is the source of truth for full validation: the full-validation settings in these files must mirror this section, and every change to them or to the required profile set is a revision of the validation spec.
 
-Partial validation starts from a registered profile and applies a modified copy of that profile's configuration for feedback. The modified copy need not be registered or mirrored in this spec. Agents may change any configuration setting without revising this spec or the solution constitution, but partial results never certify acceptance. Retain the base profile and the complete modified configuration with every partial result.]
+The required profile set and the complete resolved configuration of every required profile form the solution subproject's acceptance contract. Any change to this set or configuration creates a new acceptance-contract revision. When creating a run record, compute `acceptance_contract_revision` as the full SHA returned by `git log -1 --format=%H -- .internal/validation-spec.md config/profiles`. Include this ID in every run manifest and validation response. A full-validation result certifies only the recorded revision, and only results from the latest acceptance-contract revision can establish accepted status. The solution subproject treats the ID as opaque and does not need access to the validation repository.
+
+Partial validation starts from a registered profile and applies a modified copy of that profile's configuration for feedback. The modified copy need not be registered or mirrored in this spec. Agents may change any configuration setting without revising this spec or the solution constitution, but partial results never certify acceptance. Retain the base profile, its acceptance-contract revision ID, and the complete modified configuration with every partial result.]
 
 ### 5. Overall validation service design
 
 #### 5.1 High-level design
 
-[Any validation service must support registered validation profiles and two validation scopes: full and partial. Each registered profile defines full validation. A profile may have its own configuration format and schema. The service must expose its current configuration and machine-readable schema. For a custom partial run, the consumer provides a registered profile name and a complete modified copy of that profile's configuration. The service must validate this copy against the profile's schema and reject unknown fields and invalid values. Full-validation interfaces use registered profiles unchanged and must reject unregistered configurations. The response of every validation run must include the base profile name and validation scope. Only full-validation results produced with an unchanged registered profile may certify the "accepted" status; all partial-validation results are diagnostic. Any validation service should provide three ways of performing validation:
+[Any validation service must support registered validation profiles and two validation scopes: full and partial. Each registered profile defines full validation. A profile may have its own configuration format and schema. The service must expose its current configuration and machine-readable schema. For a custom partial run, the consumer provides a registered profile name and a complete modified copy of that profile's configuration. The service must validate this copy against the profile's schema and reject unknown fields and invalid values. Full-validation interfaces use registered profiles unchanged and must reject unregistered configurations. The response of every validation run must include the base profile name, acceptance-contract revision ID, and validation scope. Only full-validation results produced with an unchanged registered profile may certify the "accepted" status; all partial-validation results are diagnostic. Any validation service should provide three ways of performing validation:
 1. CLI (full validation)
   - There should be an executable script `validation_cli.py` which a user/agent would run via `python validation_cli.py repo=<clonable link to repo> commit=<commit hash> output_json=<path to output json> solution_overrides="<args separated by whitespaces>" profile=<profile name>` where `repo` and `commit` point at the solution implementation to validate, `output_json` points at the output file where the acceptance results will be saved to (see the json format in the "HTTP service" part), `solution_overrides` points at the arguments to be used to run the solution and `profile` selects a registered validation profile (default: `default`). This script performs full validation and must reject unregistered configurations.
 2. CLI (partial validation)
-  - There should be an executable script `validation_cli_partial.py` with the same interface plus a required `partial_config=<path to a complete modified profile configuration>` argument, but restricted to partial validation. Here, `profile` selects the registered base profile. The service must validate the supplied configuration against the base profile's schema. Partial results are diagnostic only and must retain the base profile and complete modified configuration.
+  - There should be an executable script `validation_cli_partial.py` with the same interface plus a required `partial_config=<path to a complete modified profile configuration>` argument, but restricted to partial validation. Here, `profile` selects the registered base profile. The service must validate the supplied configuration against the base profile's schema. Partial results are diagnostic only and must retain the base profile, its acceptance-contract revision ID, and complete modified configuration.
 3. HTTP service
   - There should be an executable script `validation_service.py` which a user would run via `python validation_service.py port=<port> profile=<profile name>` expecting that it will load the specified registered profile (default: `default`), listen to the specified port and accept HTTP requests:
     - endpoint `GET /profiles/{profile}/configuration` returns a json object `{"profile": "<registered profile name>", "schema": <JSON Schema for this profile's configuration>, "configuration": <complete current profile configuration>}`. The response must not expose secrets;
@@ -78,6 +81,7 @@ Partial validation starts from a registered profile and applies a modified copy 
   "run_id": "<unique validation run identifier>",
   "artifacts_location": "<path or URI of the run directory>",
   "profile": "<registered base profile name>",
+  "acceptance_contract_revision": "<acceptance-contract revision ID>",
   "validation_scope": "<full or partial>",
   "AC1": {
     "status": "<accepted, valid or invalid>",
@@ -113,7 +117,7 @@ The `run.json` metadata must identify:
 - the run ID and run directory;
 - the solution repository and exact requested and verified commits;
 - the validator source revision and, when the validator has uncommitted changes, their diff;
-- the validation scope, base profile, and complete resolved configuration;
+- the validation scope, base profile, acceptance-contract revision ID, and complete resolved configuration;
 - runtime, platform, and dependency versions;
 - the run status (`running`, `completed`, `failed`, or `aborted`).
 

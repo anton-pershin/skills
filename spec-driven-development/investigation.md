@@ -16,7 +16,7 @@
 
 ### Contexts
 
-[A context identifies a setup in which results can be compared. Define a new context when the solution baseline, validation setup, runtime, execution environment, profile, or important settings change.]
+[A context identifies a setup in which results can be compared. Define a new context when the solution baseline, validation setup, runtime, execution environment, profile, acceptance-contract revision, or important settings change. For validation-related investigations, `Validation setup` must include `acceptance_contract_revision`.]
 
 | ID | Solution implementation | Validation setup | Runtime and environment | Baseline |
 |----|-------------------------|------------------|-------------------------|----------|
