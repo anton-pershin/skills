@@ -40,24 +40,24 @@
 
 ### 4. Validation profiles
 
-[A validation profile is a named, registered full-validation configuration binding this validation service to one execution context of one solution subproject. A solution subproject may register several profiles for different model, dataset, or other execution contexts. Each full-validation run evaluates exactly one profile. Each profile must specify:
+[A validation profile is a named, registered full-validation configuration binding this validation service to one solution subproject and one combination of models, datasets, execution population, and other settings. A solution subproject may register several profiles for different combinations. Each full-validation run evaluates exactly one profile. Each profile must specify:
 
 1. the solution subproject it belongs to;
-2. the models, datasets, execution population, and other settings defining its execution context;
-3. the complete subset of acceptance criteria applicable to that context — only these criteria are computed and reported for the run; a criterion may be omitted when inapplicable to the context, but every constitution requirement must be covered by at least one profile required for project acceptance;
+2. the models, datasets, execution population, and other settings used by this profile;
+3. the complete subset of acceptance criteria applicable under these settings — only these criteria are computed and reported for the run; a criterion may be omitted when inapplicable under these settings, but every constitution requirement must be covered by at least one profile required for project acceptance;
 4. threshold overrides for full validation — any threshold parameter not overridden keeps its default value from Section 3;
 5. whether the profile is required for project acceptance or provides diagnostic evidence only.
 ]
 
 [Fill the table below summarizing the registered full-validation profiles. The `default` profile must always be defined. Each solution subproject must have at least one profile required for project acceptance.]
 
-| Profile | Solution subproject | Execution context | Full-validation ACs | Threshold overrides | Required for project acceptance |
-|---------|---------------------|-------------------|---------------------|---------------------|---------------------------------|
+| Profile | Solution subproject | Models, datasets, and other settings | Full-validation ACs | Threshold overrides | Required for project acceptance |
+|---------|---------------------|--------------------------------------|---------------------|---------------------|---------------------------------|
 | default | | | | | |
 
 [Registered profiles are stored as config files `config/profiles/<name>.yaml` in the validation service implementation. The validation spec is the source of truth for full validation: the full-validation settings in these files must mirror this section, and every change to them or to the required profile set is a revision of the validation spec.
 
-The required profile set and the complete resolved configuration of every required profile form the solution subproject's acceptance contract. Any change to this set or configuration creates a new acceptance-contract revision. When creating a run record, compute `acceptance_contract_revision` as the full SHA returned by `git log -1 --format=%H -- .internal/validation-spec.md config/profiles`. Include this ID in every run manifest and validation response. A full-validation result certifies only the recorded revision. The solution subproject treats the ID as opaque and does not need access to the validation repository.
+The required profile set and the complete resolved configuration of every required profile form the solution subproject's acceptance contract. Any change to this set or configuration creates a new acceptance-contract revision. When creating a run record, compute `acceptance_contract_revision` as the full SHA returned by `git log -1 --format=%H -- .internal/validation-spec.md config/profiles`. Include this ID in every run manifest and validation response. A full-validation result certifies only the recorded revision, and only results from the latest acceptance-contract revision can establish accepted status. The solution subproject treats the ID as opaque and does not need access to the validation repository.
 
 Partial validation starts from a registered profile and applies a modified copy of that profile's configuration for feedback. The modified copy need not be registered or mirrored in this spec. Agents may change any configuration setting without revising this spec or the solution constitution, but partial results never certify acceptance. Retain the base profile, its acceptance-contract revision ID, and the complete modified configuration with every partial result.]
 
