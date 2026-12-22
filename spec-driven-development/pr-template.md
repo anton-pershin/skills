@@ -19,7 +19,8 @@ flowchart LR
 ## Evidence
 
 - **Tests**: [List the checks performed and their outcomes.]
-- **Full validation**: [Give the run ID of the latest full-validation run for this implementation, or write "not applicable".]
-- **Run directory**: [Store the path or URI returned as `artifacts_location`, or write "not applicable".]
+- **Acceptance-contract revision**: [Record the revision ID shared by the reported full-validation runs, or write "not applicable".]
+- **Full validation**: [Give the latest run ID for every required profile at this solution revision, or write "not applicable".]
+- **Run directories**: [Store the corresponding paths or URIs returned as `artifacts_location`, or write "not applicable".]
 
 [Summarize the evidence needed to understand this PR; do not reproduce the complete validation result.]
