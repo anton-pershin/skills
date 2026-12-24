@@ -118,6 +118,25 @@ The validation subproject is always in the manual execution mode, no exceptions.
 
 The validation spec must register one or more full-validation profiles for each solution subproject and identify at least one profile required for project acceptance; any other profiles provide diagnostic evidence only. Every change to a registered full-validation profile or required profile set is a revision of the validation spec and thus goes through the manual workflow. Creating or changing a partial-validation configuration is not a validation-spec revision, including when it is used by an autonomous solution subproject.
 
+### 1.3. Multi-component projects (specification refinement)
+
+**Specification refinement.** An implementation satisfying a spec's conditions may itself be a set of child SDD-compliant projects: the child projects' specs refine the parent spec's requirements, and the leaf implementations are code. A project may delegate any subset of its core components to child projects; components not delegated are implemented directly in the project's implementation repos as usual. A project with no delegated components is the ordinary case; a project with all components delegated is called *composite*; a project with some delegated components is called *hybrid*. These names are descriptive conveniences only — the rules are the same for all projects, and delegation is decided per core component.
+
+**Declaring delegation.** In any spec's "Implementation repos" section, entries may be code repos or management repos of child projects. In "Overall solution design", each core component records its implementation location: internal implementation repos, or a named child project. A child project is an ordinary SDD-compliant project of its own (constitution spec, general/KISS specs, and optionally a validation subproject); recursion has no depth limit.
+
+**Requirement linking.** A parent spec's requirements keep their FR1/NFR1 tags. A delegated functional requirement additionally records:
+- Owner: exactly one child project;
+- Refinement: the FR IDs in the child project's spec that refine this requirement;
+- Relies on: FR IDs of interface contracts whose satisfaction this requirement depends on.
+
+Interface contracts are ordinary FRs owned by the provider component's spec — the component whose acceptance evidence establishes contract satisfaction. A consumer cites the contract; it never restates it. If no component can be named the natural provider (e.g., a shared schema), the parent spec owns the contract FR.
+
+Child project specs cite the parent FR IDs they refine in their requirement analysis (e.g., "refines parent FR3"). The parent spec is the single source of truth for the link graph: each link is produced and owned by the parent spec, never by the child.
+
+**Acceptance.** Internal FRs are satisfied by this project's own acceptance procedure; delegated FRs are satisfied by the child projects' accepted implementations; composition-level acceptance criteria (cross-component invariants, end-to-end behavior) are specified in the parent spec and checked against the composition of the internal implementation and the child projects' states. All components being accepted does not by itself imply the parent project is accepted — the same way merging a spec implementation does not prove project completion. For a project with delegated components, validation run manifests and full-validation results identify the set of component states (child project commits) instead of a single solution commit.
+
+**Evolution.** Architecture changes are executed as parent-level general or KISS specs (create, split, merge, or retire child projects; change interface contracts). Changing the delegation status of a core component is a revision of the overall solution design and follows the approval matrix. Revising a delegated FR or a relied-on contract follows the normal revision rules: implementations certified against the pre-revision spec are no longer certified.
+
 ## 2. Software development principles
 
 Below is a list of principles any SDD-compliant project **must** follow.

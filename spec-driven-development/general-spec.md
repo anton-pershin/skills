@@ -12,7 +12,7 @@
 
 #### 1.3 Implementation repos
 
-[List all the repos expected to be involved in any implementation]
+[List all the repos expected to be involved in any implementation. Entries may be code repos or management repos of child SDD-compliant projects if the spec delegates components to them (see SKILL.md, "Multi-component projects").]
 
 ### 2. Requirement analysis
 
