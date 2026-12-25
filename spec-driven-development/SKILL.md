@@ -118,6 +118,23 @@ The validation subproject is always in the manual execution mode, no exceptions.
 
 The validation spec must register one or more full-validation profiles for each solution subproject and identify at least one profile required for project acceptance; any other profiles provide diagnostic evidence only. Every change to a registered full-validation profile or required profile set is a revision of the validation spec and thus goes through the manual workflow. Creating or changing a partial-validation configuration is not a validation-spec revision, including when it is used by an autonomous solution subproject.
 
+### 1.3. Multi-component projects (specification refinement)
+
+**Specification refinement.** An implementation satisfying a spec's conditions may itself be a set of child SDD-compliant projects. The child projects' specs refine the parent spec's requirements. The leaf implementations are code. A project may delegate any subset of its core components to child projects. Components not delegated are implemented directly in the project's implementation repos as usual. Delegation is decided per core component.
+
+**Declaring delegation.** Delegation is declared in the **constitution spec**. The "Implementation repos" section may list management repos of child projects in addition to code repos. The "Overall solution design" records the implementation location of each core component: internal implementation repos or a named child project. A child project is an ordinary SDD-compliant project of its own, with its own constitution spec, general/KISS specs, and optionally a validation subproject. Recursion has no depth limit.
+
+**Requirement linking.** The constitution spec's requirements keep their FR1/NFR1 tags. A delegated functional requirement additionally records:
+- Owner: exactly one child project;
+- Refinement: the FR IDs in the child project's spec that refine this requirement;
+- Relies on: FR IDs of interface contracts whose satisfaction this requirement depends on.
+
+**Interface contracts.** An interface contract is an ordinary FR owned by the provider component's spec. The provider is the component whose acceptance evidence shows that the contract holds. A consumer spec may point to the contract FR by ID where the dependency is stated (for example, "input conforms to writers-spec FR3"). It must not restate the contract conditions in its own requirements. If no component is the natural provider (for example, a shared schema), the constitution spec owns the contract FR. The constitution spec is the single source of truth for the link graph: all links are recorded there and only there.
+
+**Acceptance.** Internal FRs are satisfied by this project's own acceptance procedure. Delegated FRs are satisfied by the child projects' accepted implementations. Composition-level acceptance criteria (cross-component invariants, end-to-end behavior) are specified in the constitution spec. They are checked against the composition of the internal implementation and the child projects' states. All components being accepted does not by itself imply that the parent project is accepted. The reason is the same as for ordinary projects: merging an implementation does not prove project completion. For a project with delegated components, validation run manifests and full-validation results identify the set of component states (child project commits) instead of a single solution commit.
+
+**Evolution.** Architecture changes are made by revising the constitution spec: first its overall solution design, and its requirements when they are affected. This follows the approval matrix. Revising a delegated FR or a relied-on contract follows the normal revision rules. Implementations certified against the pre-revision spec are no longer certified.
+
 ## 2. Software development principles
 
 Below is a list of principles any SDD-compliant project **must** follow.
